@@ -1,0 +1,255 @@
+{
+  "dataset_scope": {
+    "city": "Da Nang, Vietnam",
+    "raw_dir": "data\\raw\\danang",
+    "schema_reference": "configs\\graph_schema.yaml"
+  },
+  "overview_counts": {
+    "raw": {
+      "businesses": 1500,
+      "users": 35464,
+      "reviews": 40300
+    },
+    "cleaned": {
+      "businesses_total": 1500,
+      "businesses_with_clean_reviews": 1388,
+      "users_active": 24211,
+      "reviews": 27150,
+      "unique_categories": 127,
+      "districts_covered": 6
+    }
+  },
+  "graph_sparsity_and_density": {
+    "raw": {
+      "density_ratio": 0.00075758,
+      "density_pct": 0.075758,
+      "sparsity_ratio": 0.99924242,
+      "sparsity_pct": 99.924242,
+      "avg_reviews_per_user": 1.1364,
+      "avg_reviews_per_business": 26.8667,
+      "total_reviews": 40300
+    },
+    "cleaned": {
+      "density_ratio": 0.00074759,
+      "density_pct": 0.074759,
+      "sparsity_ratio": 0.99925241,
+      "sparsity_pct": 99.925241,
+      "avg_reviews_per_user": 1.1214,
+      "avg_reviews_per_business": 18.1,
+      "total_reviews": 27150
+    },
+    "k_core_readiness": [
+      {
+        "k": 2,
+        "users": 1593,
+        "businesses": 829,
+        "reviews": 4270,
+        "iterations": 8
+      },
+      {
+        "k": 3,
+        "users": 0,
+        "businesses": 0,
+        "reviews": 0,
+        "iterations": 58
+      },
+      {
+        "k": 5,
+        "users": 0,
+        "businesses": 0,
+        "reviews": 0,
+        "iterations": 3
+      }
+    ]
+  },
+  "rating_distribution": {
+    "raw": {
+      "counts": {
+        "1": 4101,
+        "2": 890,
+        "3": 1596,
+        "4": 3723,
+        "5": 29990
+      },
+      "percentages": {
+        "1": 10.18,
+        "2": 2.21,
+        "3": 3.96,
+        "4": 9.24,
+        "5": 74.42
+      },
+      "mean": 4.3551,
+      "median": 5.0,
+      "std": 1.2891
+    },
+    "cleaned": {
+      "counts": {
+        "1": 3345,
+        "2": 709,
+        "3": 983,
+        "4": 2220,
+        "5": 19893
+      },
+      "percentages": {
+        "1": 12.32,
+        "2": 2.61,
+        "3": 3.62,
+        "4": 8.18,
+        "5": 73.27
+      },
+      "mean": 4.2747,
+      "median": 5.0,
+      "std": 1.3809
+    }
+  },
+  "district_distribution": [
+    {
+      "district": "Thanh Khê",
+      "business_count": 268,
+      "business_share_pct": 17.87,
+      "clean_review_count": 3795,
+      "reported_review_count": 44161,
+      "avg_business_stars": 4.35
+    },
+    {
+      "district": "Hải Châu",
+      "business_count": 263,
+      "business_share_pct": 17.53,
+      "clean_review_count": 5655,
+      "reported_review_count": 230461,
+      "avg_business_stars": 4.461
+    },
+    {
+      "district": "Ngũ Hành Sơn",
+      "business_count": 250,
+      "business_share_pct": 16.67,
+      "clean_review_count": 5829,
+      "reported_review_count": 119493,
+      "avg_business_stars": 4.544
+    },
+    {
+      "district": "Liên Chiểu",
+      "business_count": 250,
+      "business_share_pct": 16.67,
+      "clean_review_count": 3310,
+      "reported_review_count": 31381,
+      "avg_business_stars": 4.422
+    },
+    {
+      "district": "Sơn Trà",
+      "business_count": 244,
+      "business_share_pct": 16.27,
+      "clean_review_count": 5238,
+      "reported_review_count": 108440,
+      "avg_business_stars": 4.514
+    },
+    {
+      "district": "Cẩm Lệ",
+      "business_count": 225,
+      "business_share_pct": 15.0,
+      "clean_review_count": 3323,
+      "reported_review_count": 21337,
+      "avg_business_stars": 4.371
+    }
+  ],
+  "top_categories": [
+    {
+      "category": "Restaurants",
+      "business_count": 1139
+    },
+    {
+      "category": "Vietnamese",
+      "business_count": 631
+    },
+    {
+      "category": "Food",
+      "business_count": 576
+    },
+    {
+      "category": "Noodles",
+      "business_count": 351
+    },
+    {
+      "category": "Street Food",
+      "business_count": 320
+    },
+    {
+      "category": "Restaurant",
+      "business_count": 280
+    },
+    {
+      "category": "Bistro",
+      "business_count": 188
+    },
+    {
+      "category": "Seafood",
+      "business_count": 184
+    },
+    {
+      "category": "Bakery",
+      "business_count": 161
+    },
+    {
+      "category": "Barbeque",
+      "business_count": 156
+    },
+    {
+      "category": "Coffee shop",
+      "business_count": 130
+    },
+    {
+      "category": "Cafe",
+      "business_count": 120
+    },
+    {
+      "category": "Coffee & Tea",
+      "business_count": 120
+    },
+    {
+      "category": "Pubs",
+      "business_count": 117
+    },
+    {
+      "category": "Nightlife",
+      "business_count": 117
+    }
+  ],
+  "data_cleaning_report": {
+    "business_missing_audit": {
+      "missing_id": 0,
+      "duplicate_id": 0,
+      "missing_address": 0,
+      "invalid_coords": 0
+    },
+    "user_missing_audit": {
+      "missing_id": 0,
+      "duplicate_id": 0
+    },
+    "review_filtering_breakdown": {
+      "total_raw": 40300,
+      "missing_fk": 0,
+      "invalid_stars": 0,
+      "duplicate_review_id": 0,
+      "duplicate_user_biz_text": 0,
+      "empty_text": 11857,
+      "too_short": 839,
+      "too_few_words": 430,
+      "spam_low_diversity": 7,
+      "spam_repeated_chars": 17,
+      "kept_clean": 27150
+    },
+    "cleaned_text_metrics": {
+      "avg_char_length": 121.04,
+      "median_char_length": 78.0,
+      "p95_char_length": 325.0,
+      "avg_word_count": 24.23,
+      "avg_utility_score": 0.5985
+    }
+  },
+  "generated_figures": [
+    "reports\\figures\\danang_rating_distribution.png",
+    "reports\\figures\\danang_district_distribution.png",
+    "reports\\figures\\danang_top_categories.png",
+    "reports\\figures\\danang_sparsity_and_degree.png"
+  ]
+}

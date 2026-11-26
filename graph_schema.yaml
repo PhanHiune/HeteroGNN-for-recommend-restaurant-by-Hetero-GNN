@@ -1,0 +1,157 @@
+# ==============================================================================
+# Heterogeneous Graph Schema Configuration
+# Project: Heterogeneous Graph Neural Networks for Multi-Relational Recommendation
+# Dataset: Yelp Academic Dataset
+# ==============================================================================
+
+schema_version: "1.0.0"
+graph_name: "yelp_hetero_graph"
+
+# ------------------------------------------------------------------------------
+# Node Specifications
+# ------------------------------------------------------------------------------
+nodes:
+  user:
+    primary_id_column: "user_id"
+    description: "Khách hàng / Người dùng trên nền tảng Yelp"
+    raw_file: "yelp_academic_dataset_user.json"
+    features:
+      - name: "review_count"
+        type: "float"
+        transform: "log1p_standardize"
+        description: "Tổng số lượng đánh giá của người dùng"
+      - name: "average_stars"
+        type: "float"
+        transform: "min_max_normalize"
+        description: "Điểm đánh giá sao trung bình (1.0 - 5.0)"
+      - name: "fans"
+        type: "float"
+        transform: "log1p_standardize"
+        description: "Số lượng người theo dõi (fans)"
+      - name: "yelping_since_years"
+        type: "float"
+        transform: "standardize"
+        description: "Thâm niên tài khoản tính theo năm"
+      - name: "useful_votes"
+        type: "float"
+        transform: "log1p_standardize"
+        description: "Tổng số lượt vote hữu ích nhận được"
+    feature_dim: 128  # Dimension sau khi chiếu qua MLP embedding hoặc bao gồm text embedding
+
+  business:
+    primary_id_column: "business_id"
+    description: "Doanh nghiệp / Địa điểm dịch vụ / Nhà hàng"
+    raw_file: "yelp_academic_dataset_business.json"
+    features:
+      - name: "stars"
+        type: "float"
+        transform: "min_max_normalize"
+        description: "Điểm đánh giá trung bình của địa điểm"
+      - name: "review_count"
+        type: "float"
+        transform: "log1p_standardize"
+        description: "Số lượng đánh giá nhận được"
+      - name: "is_open"
+        type: "int"
+        transform: "identity"
+        description: "Trạng thái hoạt động (1: Đang mở cửa, 0: Đã đóng)"
+      - name: "latitude"
+        type: "float"
+        transform: "standardize"
+        description: "Tọa độ vĩ độ"
+      - name: "longitude"
+        type: "float"
+        transform: "standardize"
+        description: "Tọa độ kinh độ"
+      - name: "postal_code_embed"
+        type: "embedding"
+        dim: 16
+        description: "Embedding vị trí khu vực địa lý"
+    feature_dim: 128
+
+  category:
+    primary_id_column: "category_name"
+    description: "Danh mục ngành hàng / ẩm thực / dịch vụ (vd: Restaurants, Japanese, Nightlife)"
+    source: "extracted_from_business_categories"
+    features:
+      - name: "category_frequency"
+        type: "float"
+        transform: "log1p_standardize"
+        description: "Tần suất xuất hiện của danh mục trong toàn bộ đồ thị"
+    feature_dim: 64
+
+# ------------------------------------------------------------------------------
+# Multi-Relational Edge Specifications
+# Canonical format: (src_node_type, relation_type, dst_node_type)
+# ------------------------------------------------------------------------------
+edges:
+  # Quan hệ tương tác chính: User đánh giá Business
+  user_rates_business:
+    relation_tuple: ["user", "rates", "business"]
+    raw_file: "yelp_academic_dataset_review.json"
+    directed: true
+    reverse_relation: ["business", "rev_rates", "user"]
+    attributes:
+      - name: "stars"
+        type: "float"
+        description: "Số sao đánh giá cụ thể cho lần trải nghiệm (1-5)"
+      - name: "sentiment_score"
+        type: "float"
+        description: "Điểm cảm xúc phân tích từ nội dung review text (-1.0 đến 1.0)"
+      - name: "useful_count"
+        type: "float"
+        description: "Số lượt người dùng khác đánh giá review này hữu ích"
+      - name: "timestamp"
+        type: "int"
+        description: "Thời gian review Unix timestamp"
+    attr_dim: 4
+
+  # Quan hệ mạng xã hội: User kết bạn với User
+  user_friends_user:
+    relation_tuple: ["user", "friends", "user"]
+    raw_file: "yelp_academic_dataset_user.json"
+    field_name: "friends"
+    directed: false  # Đồ thị vô hướng (Symmetric)
+    attributes:
+      - name: "weight"
+        type: "float"
+        default: 1.0
+        description: "Trọng số liên kết xã hội"
+    attr_dim: 1
+
+  # Quan hệ tri thức: Business thuộc về Category
+  business_belongs_to_category:
+    relation_tuple: ["business", "belongs_to", "category"]
+    raw_file: "yelp_academic_dataset_business.json"
+    field_name: "categories"
+    directed: true
+    reverse_relation: ["category", "contains", "business"]
+    attributes:
+      - name: "relevance"
+        type: "float"
+        default: 1.0
+        description: "Mức độ liên quan giữa địa điểm và danh mục"
+    attr_dim: 1
+
+# ------------------------------------------------------------------------------
+# Metadata & Graph Constraints
+# ------------------------------------------------------------------------------
+metadata:
+  node_types:
+    - "user"
+    - "business"
+    - "category"
+
+  edge_types:
+    - ["user", "rates", "business"]
+    - ["business", "rev_rates", "user"]
+    - ["user", "friends", "user"]
+    - ["business", "belongs_to", "category"]
+    - ["category", "contains", "business"]
+
+  filtering_criteria:
+    min_user_reviews: 5         # Lọc user có ít nhất 5 review để giảm thưa thớt
+    min_business_reviews: 5     # Lọc business có ít nhất 5 review
+    target_city: null           # Null: Toàn bộ dataset, hoặc cấu hình ví dụ: "Philadelphia"
+    top_k_categories: 500       # Giới hạn số lượng danh mục phổ biến nhất
+

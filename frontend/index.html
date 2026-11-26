@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HGT Food Map — Gợi ý Quán ăn Đà Nẵng</title>
+
+  <!-- Leaflet CSS -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+  <!-- Font Awesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"/>
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <!-- Custom styles -->
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<div class="app-container">
+
+  <!-- ── Full-screen Map ───────────────────────────────────────────────── -->
+  <div id="map"></div>
+
+  <!-- ── Sidebar ──────────────────────────────────────────────────────── -->
+  <aside id="sidebar" class="sidebar">
+    <button id="sidebar-toggle" class="sidebar-toggle" title="Thu gọn / Mở rộng">
+      <i class="fa-solid fa-chevron-left"></i>
+    </button>
+
+    <!-- Branding -->
+    <header class="app-header">
+      <div class="brand">
+        <div class="brand-icon"><i class="fa-solid fa-utensils"></i></div>
+        <div class="brand-text">
+          <h1>HGT Food Map</h1>
+          <span class="badge">HeteroGNN · TOPSIS · Đà Nẵng</span>
+        </div>
+      </div>
+      <p class="brand-desc">Gợi ý quán ăn thông minh theo 4 tiêu chí</p>
+    </header>
+
+    <div class="sidebar-content">
+
+      <!-- 1. Search -->
+      <section class="control-card">
+        <div class="card-header">
+          <h3><i class="fa-solid fa-magnifying-glass"></i> Tìm kiếm món / loại quán</h3>
+        </div>
+        <div class="card-body">
+          <div class="search-input-box">
+            <i class="fa-solid fa-bowl-rice search-icon"></i>
+            <input type="text" id="keyword-input"
+                   placeholder="Hải sản, BBQ, Cafe, Lẩu, Pizza..." />
+            <button id="btn-clear-keyword" class="btn-clear" title="Xóa">
+              <i class="fa-solid fa-xmark"></i>
+            </button>
+          </div>
+
+          <!-- Quick tags -->
+          <div class="quick-tags">
+            <span class="tag-label">Gợi ý nhanh:</span>
+            <button class="quick-tag" data-kw="Hải sản">🦐 Hải sản</button>
+            <button class="quick-tag" data-kw="BBQ">🔥 BBQ</button>
+            <button class="quick-tag" data-kw="Cafe">☕ Cafe</button>
+            <button class="quick-tag" data-kw="Lẩu">🫕 Lẩu</button>
+            <button class="quick-tag" data-kw="Mì Quảng">🍜 Mì Quảng</button>
+            <button class="quick-tag" data-kw="Bánh mì">🥖 Bánh mì</button>
+            <button class="quick-tag" data-kw="Pizza">🍕 Pizza</button>
+            <button class="quick-tag" data-kw="Chay">🌿 Chay</button>
+          </div>
+
+          <!-- District filter -->
+          <div class="district-filter">
+            <label><i class="fa-solid fa-map-location-dot"></i> Quận:</label>
+            <select id="district-select">
+              <option value="">— Tất cả quận —</option>
+            </select>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. Criteria weights -->
+      <section class="control-card">
+        <div class="card-header">
+          <h3><i class="fa-solid fa-sliders"></i> Trọng số 4 tiêu chí</h3>
+          <div class="toggle-container">
+            <label class="switch" title="Bật = tự động Entropy">
+              <input type="checkbox" id="entropy-toggle" checked>
+              <span class="slider round"></span>
+            </label>
+            <span class="toggle-label" id="entropy-label">Entropy tự động</span>
+          </div>
+        </div>
+        <div class="card-body">
+          <div id="manual-sliders" class="manual-sliders collapsed">
+            <div class="slider-group">
+              <div class="slider-title">
+                <span>🍔 Đồ ăn (Food)</span>
+                <strong id="val-food">25%</strong>
+              </div>
+              <input type="range" id="slider-food" min="0" max="100" value="25">
+            </div>
+            <div class="slider-group">
+              <div class="slider-title">
+                <span>🛎️ Dịch vụ (Service)</span>
+                <strong id="val-service">25%</strong>
+              </div>
+              <input type="range" id="slider-service" min="0" max="100" value="25">
+            </div>
+            <div class="slider-group">
+              <div class="slider-title">
+                <span>💰 Giá cả (Price)</span>
+                <strong id="val-price">25%</strong>
+              </div>
+              <input type="range" id="slider-price" min="0" max="100" value="25">
+            </div>
+            <div class="slider-group">
+              <div class="slider-title">
+                <span>✨ Không gian (Ambience)</span>
+                <strong id="val-ambience">25%</strong>
+              </div>
+              <input type="range" id="slider-ambience" min="0" max="100" value="25">
+            </div>
+          </div>
+
+          <div id="entropy-weights-box" class="weights-badge-box">
+            <span class="entropy-status-note">
+              <i class="fa-solid fa-wand-magic-sparkles"></i>
+              Trọng số Shannon Entropy tự động theo tập gợi ý.
+            </span>
+            <div class="weights-chips" id="active-weights-chips">
+              <span class="chip chip-food">Food: --</span>
+              <span class="chip chip-service">Service: --</span>
+              <span class="chip chip-price">Price: --</span>
+              <span class="chip chip-ambience">Ambience: --</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Submit -->
+      <button id="btn-submit-recommend" class="btn-primary">
+        <i class="fa-solid fa-sparkles"></i> Gợi ý Top 10 Quán ăn
+      </button>
+
+      <!-- Results -->
+      <section class="results-section" id="results-section">
+        <div class="results-header">
+          <h3><i class="fa-solid fa-ranking-star"></i> Kết quả (Top 10)</h3>
+          <div class="results-actions">
+            <button id="btn-reset-search" class="btn-reset-search hidden" title="Xóa kết quả để tìm món khác">
+              <i class="fa-solid fa-rotate-left"></i> Tìm món khác
+            </button>
+            <span id="results-count-badge" class="count-badge">0 quán</span>
+          </div>
+        </div>
+
+        <div id="loading-spinner" class="loading-spinner hidden">
+          <div class="spinner"></div>
+          <span>Đang xử lý HGT + TOPSIS...</span>
+        </div>
+
+        <div id="recommendations-list" class="recommendations-list">
+          <div class="empty-state">
+            <i class="fa-solid fa-location-dot"></i>
+            <p>Nhập từ khóa và bấm <strong>"Gợi ý Top 10 Quán ăn"</strong>.</p>
+          </div>
+        </div>
+      </section>
+    </div><!-- /sidebar-content -->
+  </aside>
+
+  <!-- Map legend -->
+  <div class="map-legend">
+    <div class="legend-item"><span class="marker-dot rec"></span>Top 10 Đề xuất (HGT)</div>
+    <div class="legend-item"><span class="marker-dot other"></span>Quán ăn Đà Nẵng</div>
+    <button id="btn-toggle-bg-markers" class="btn-legend-toggle">
+      <i class="fa-solid fa-eye"></i> Điểm nền
+    </button>
+  </div>
+
+  <!-- Detail modal -->
+  <div id="detail-modal" class="modal hidden">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3 id="modal-biz-name">Tên quán</h3>
+        <button id="btn-close-modal" class="btn-close">&times;</button>
+      </div>
+      <div class="modal-body" id="modal-body">
+      </div>
+    </div>
+  </div>
+
+</div><!-- /app-container -->
+
+<!-- Leaflet JS -->
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+        integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+<!-- App JS -->
+<script src="/static/app.js"></script>
+</body>
+</html>
